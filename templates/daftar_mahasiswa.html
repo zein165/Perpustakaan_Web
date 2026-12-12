@@ -11,7 +11,6 @@
 
 <body class="bg-light">
 
-    <!-- NAVBAR ADMIN -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url_for('admin_dashboard') }}">
@@ -25,6 +24,9 @@
                 <a href="{{ url_for('daftar_mahasiswa') }}" class="btn btn-light btn-sm fw-semibold text-dark">
                     <i class="fa-solid fa-users me-1"></i> Data Anggota
                 </a>
+                <a href="{{ url_for('riwayat_peminjaman') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Data Sirkulasi
+                </a>
                 <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">
                     <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
                 </a>
@@ -32,7 +34,6 @@
         </div>
     </nav>
 
-    <!-- MAIN CONTENT -->
     <div class="container my-5">
         <div class="row justify-content-center">
             <div class="col-md-10">
@@ -53,6 +54,7 @@
                                         <th>ID / NIM</th>
                                         <th>Username</th>
                                         <th>Peran</th>
+                                        <th class="text-center">Pinjaman Aktif</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -67,6 +69,11 @@
                                             {% else %}
                                             <span class="badge bg-primary">mahasiswa</span>
                                             {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-3">
+                                                {{ mhs['total_dipinjam'] }} Buku
+                                            </span>
                                         </td>
                                     </tr>
                                     {% endfor %}

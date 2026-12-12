@@ -11,7 +11,7 @@
 
 <body class="bg-light">
 
-    <!-- NAVBAR KHUSUS MAHASISWA (WARNA BIRU) -->
+    <!-- NAVBAR KHUSUS MAHASISWA -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url_for('beranda') }}">
@@ -99,7 +99,14 @@
                                     {% for buku in daftar_buku %}
                                     <tr>
                                         <td class="ps-4 fw-bold text-secondary">{{ loop.index }}</td>
-                                        <td><div class="fw-bold text-dark">{{ buku['judul'] }}</div></td>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ buku['judul'] }}</div>
+                                            {% if buku['id'] in buku_dipinjam_map %}
+                                            <small class="text-warning-emphasis fw-semibold">
+                                                <i class="fa-solid fa-clock me-1"></i>Tenggat: {{ buku_dipinjam_map[buku['id']] }}
+                                            </small>
+                                            {% endif %}
+                                        </td>
                                         <td>
                                             <span class="badge bg-light text-dark border rounded-pill px-3">
                                                 {{ buku['kategori'] or 'Lainnya' }}
@@ -121,26 +128,22 @@
                                         </td>
                                         <td class="text-center">
                                             <div class="d-flex justify-content-center gap-2">
-                                                <!-- PINJAM -->
-                                                <form action="{{ url_for('pinjam_buku', buku_id=buku['id']) }}" method="POST" class="m-0">
-                                                    {% if buku['stok_tersedia'] > 0 %}
-                                                    <button type="submit" class="btn btn-sm btn-primary rounded-2 px-3">
-                                                        <i class="fa-solid fa-hand-holding-hand me-1"></i> Pinjam
-                                                    </button>
-                                                    {% else %}
-                                                    <button type="button" class="btn btn-sm btn-secondary rounded-2 px-3" disabled>
-                                                        <i class="fa-solid fa-ban me-1"></i> Habis
-                                                    </button>
-                                                    {% endif %}
-                                                </form>
-
-                                                <!-- KEMBALIKAN -->
-                                                {% if buku['stok_tersedia'] < buku['stok_total'] %}
+                                                {% if buku['id'] in buku_dipinjam_map %}
                                                 <form action="{{ url_for('kembalikan_buku', buku_id=buku['id']) }}" method="POST" class="m-0">
-                                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-2 px-3">
+                                                    <button type="submit" class="btn btn-sm btn-success rounded-2 px-3">
                                                         <i class="fa-solid fa-rotate-left me-1"></i> Kembalikan
                                                     </button>
                                                 </form>
+                                                {% elif buku['stok_tersedia'] > 0 %}
+                                                <form action="{{ url_for('pinjam_buku', buku_id=buku['id']) }}" method="POST" class="m-0">
+                                                    <button type="submit" class="btn btn-sm btn-primary rounded-2 px-3">
+                                                        <i class="fa-solid fa-hand-holding-hand me-1"></i> Pinjam
+                                                    </button>
+                                                </form>
+                                                {% else %}
+                                                <button type="button" class="btn btn-sm btn-secondary rounded-2 px-3" disabled>
+                                                    <i class="fa-solid fa-ban me-1"></i> Habis
+                                                </button>
                                                 {% endif %}
                                             </div>
                                         </td>

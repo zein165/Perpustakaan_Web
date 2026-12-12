@@ -25,6 +25,9 @@
                 <a href="{{ url_for('daftar_mahasiswa') }}" class="btn btn-outline-light btn-sm">
                     <i class="fa-solid fa-users me-1"></i> Data Anggota
                 </a>
+                <a href="{{ url_for('riwayat_peminjaman') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Data Sirkulasi
+                </a>
                 <span class="badge bg-warning text-dark ms-2 py-2 px-3">
                     <i class="fa-solid fa-shield-halved me-1"></i>
                     {{ session['username'] }} (Admin)

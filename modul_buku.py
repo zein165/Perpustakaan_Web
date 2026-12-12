@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-import sqlite3
+from database import get_db_connection
 
 buku_bp = Blueprint('buku', __name__)
 
@@ -8,40 +8,84 @@ KATEGORI_LIST = [
     'Algoritma & Struktur Data',
     'Basis Data & Jaringan',
     'Sistem Terdistribusi & IoT',
-    'Umum'
+    'Umum',
+    'Lainnya'
 ]
 
+# ============================================================
+# ALGORITMA MODUL BUKU: LINEAR SEARCH & INSERTION SORT
+# ============================================================
 
-def get_db_connection():
-    conn = sqlite3.connect('perpustakaan.db')
-    conn.row_factory = sqlite3.Row
-    return conn
+def cari_dan_filter_buku(daftar_buku, kata_kunci="", kategori=""):
+    """Algoritma Linear Search O(n) untuk mencari judul/penulis & memfilter kategori."""
+    hasil = []
+    kunci_lower = kata_kunci.lower()
+
+    for buku in daftar_buku:
+        cocok_kunci = (
+            not kunci_lower
+            or kunci_lower in buku['judul'].lower()
+            or kunci_lower in buku['penulis'].lower()
+        )
+        cocok_kategori = (not kategori) or (buku['kategori'] == kategori)
+
+        if cocok_kunci and cocok_kategori:
+            hasil.append(dict(buku))
+
+    return hasil
 
 
-def init_tabel_buku():
-    """Memastikan kolom kategori tersedia di tabel buku tanpa merusak data lama."""
+def urutkan_buku_insertion_sort(daftar_buku, kunci='judul'):
+    """Algoritma Insertion Sort O(n^2) untuk mengurutkan katalog buku secara alfabetis."""
+    data = list(daftar_buku)
+    for i in range(1, len(data)):
+        item_saat_ini = data[i]
+        j = i - 1
+        while j >= 0 and str(data[j][kunci]).lower() > str(item_saat_ini[kunci]).lower():
+            data[j + 1] = data[j]
+            j -= 1
+        data[j + 1] = item_saat_ini
+    return data
+
+
+# ============================================================
+# ROUTES MODUL DATA BUKU
+# ============================================================
+
+@buku_bp.route('/', endpoint='beranda')
+def beranda():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('peran') == 'admin':
+        return redirect(url_for('admin_dashboard'))
+
+    kata_kunci = request.args.get('cari', '').strip()
+    kategori_filter = request.args.get('kategori', '').strip()
+
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("PRAGMA table_info(buku)")
-    kolom_ada = [row[1] for row in cursor.fetchall()]
+    semua_buku = conn.execute("SELECT * FROM buku").fetchall()
 
-    if 'kategori' not in kolom_ada:
-        cursor.execute("ALTER TABLE buku ADD COLUMN kategori TEXT DEFAULT 'Umum'")
-        cursor.execute("UPDATE buku SET kategori = 'Pemrograman' WHERE judul LIKE '%Python%'")
-        cursor.execute("UPDATE buku SET kategori = 'Algoritma & Struktur Data' WHERE judul LIKE '%Algoritma%'")
-        cursor.execute("UPDATE buku SET kategori = 'Basis Data & Jaringan' WHERE judul LIKE '%Basis Data%'")
-        cursor.execute("UPDATE buku SET kategori = 'Sistem Terdistribusi & IoT' WHERE judul LIKE '%Terdistribusi%' OR judul LIKE '%IoT%'")
-
-    conn.commit()
+    pinjaman_aktif = conn.execute("""
+        SELECT buku_id, tanggal_tenggat FROM peminjaman
+        WHERE mahasiswa_id = ? AND status = 'Dipinjam'
+    """, (session['user_id'],)).fetchall()
     conn.close()
 
+    buku_dipinjam_map = {row['buku_id']: row['tanggal_tenggat'] for row in pinjaman_aktif}
 
-init_tabel_buku()
+    buku_terfilter = cari_dan_filter_buku(semua_buku, kata_kunci, kategori_filter)
+    daftar_buku = urutkan_buku_insertion_sort(buku_terfilter, kunci='judul')
 
+    return render_template(
+        'index.html',
+        daftar_buku=daftar_buku,
+        kata_kunci=kata_kunci,
+        kategori_filter=kategori_filter,
+        daftar_kategori=KATEGORI_LIST,
+        buku_dipinjam_map=buku_dipinjam_map
+    )
 
-# ==========================================
-# MODUL DATA BUKU (CRUD + VALIDASI + KATEGORI)
-# ==========================================
 
 @buku_bp.route('/admin', endpoint='admin_dashboard')
 def admin_dashboard():
@@ -54,22 +98,13 @@ def admin_dashboard():
 
     kata_kunci = request.args.get('cari', '').strip()
     filter_kategori = request.args.get('kategori', '').strip()
+
     conn = get_db_connection()
-
-    query = "SELECT * FROM buku WHERE 1=1"
-    params = []
-
-    if kata_kunci:
-        query += " AND (judul LIKE ? OR penulis LIKE ?)"
-        params.extend([f'%{kata_kunci}%', f'%{kata_kunci}%'])
-
-    if filter_kategori:
-        query += " AND kategori = ?"
-        params.append(filter_kategori)
-
-    query += " ORDER BY judul ASC"
-    daftar_buku = conn.execute(query, params).fetchall()
+    semua_buku = conn.execute("SELECT * FROM buku").fetchall()
     conn.close()
+
+    buku_terfilter = cari_dan_filter_buku(semua_buku, kata_kunci, filter_kategori)
+    daftar_buku = urutkan_buku_insertion_sort(buku_terfilter, kunci='judul')
 
     return render_template(
         'admin_dashboard.html',
@@ -203,9 +238,14 @@ def hapus_buku(buku_id):
         if jumlah_dipinjam > 0:
             flash(f"Buku '{buku['judul']}' tidak bisa dihapus karena masih ada {jumlah_dipinjam} buku yang dipinjam!", "danger")
         else:
-            conn.execute("DELETE FROM buku WHERE id = ?", (buku_id,))
-            conn.commit()
-            flash(f"Buku '{buku['judul']}' berhasil dihapus!", "info")
+            # Cek riwayat transaksi lama agar tidak melanggar Foreign Key
+            riwayat = conn.execute("SELECT 1 FROM peminjaman WHERE buku_id = ?", (buku_id,)).fetchone()
+            if riwayat:
+                flash(f"Buku '{buku['judul']}' memiliki riwayat peminjaman di arsip sehingga tidak dapat dihapus.", "warning")
+            else:
+                conn.execute("DELETE FROM buku WHERE id = ?", (buku_id,))
+                conn.commit()
+                flash(f"Buku '{buku['judul']}' berhasil dihapus!", "info")
 
     conn.close()
     return redirect(url_for('admin_dashboard'))
