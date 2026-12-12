@@ -9,22 +9,20 @@ KATEGORI_LIST = [
     'Lainnya'
 ]
 
-
 def ambil_semua_buku(kata_kunci="", kategori=""):
-    """Mencari buku (Linear Search O(n)) dan mengurutkan judul A-Z (Insertion Sort O(n^2))."""
     data = muat_semua_data()
     semua_buku = data['buku']
     kunci = kata_kunci.lower()
     hasil = []
 
-    # 1. Algoritma Linear Search & Filter Kategori
+    # Pencarian buku mengunakan Linear Search
     for buku in semua_buku:
         cocok_kunci = (not kunci) or (kunci in buku['judul'].lower()) or (kunci in buku['penulis'].lower())
         cocok_kategori = (not kategori) or (buku['kategori'] == kategori)
         if cocok_kunci and cocok_kategori:
             hasil.append(buku)
 
-    # 2. Algoritma Insertion Sort (mengurutkan judul secara alfabetis)
+    # Pengurutan buku mengunakan insertion sort
     for i in range(1, len(hasil)):
         item_sisip = hasil[i]
         j = i - 1
@@ -102,6 +100,7 @@ def proses_edit_buku(buku_id, judul, penulis, kategori, stok_raw):
             buku['stok_total'] = stok_baru
             buku['stok_tersedia'] = stok_baru - sedang_dipinjam
             simpan_semua_data(data)
+            
             return True, f"Data buku '{judul}' berhasil diperbarui!"
 
     return False, "Buku tidak ditemukan."
@@ -109,6 +108,7 @@ def proses_edit_buku(buku_id, judul, penulis, kategori, stok_raw):
 
 def proses_hapus_buku(buku_id):
     data = muat_semua_data()
+    
     for i, buku in enumerate(data['buku']):
         if buku['id'] == buku_id:
             sedang_dipinjam = buku['stok_total'] - buku['stok_tersedia']

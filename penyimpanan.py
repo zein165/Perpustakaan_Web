@@ -2,9 +2,7 @@ import json
 
 FILE_DATA = 'data.json'
 
-
 def data_default():
-
     return {
         "buku": [
             {"id": 1, "judul": "Pemrograman Python Dasar", "penulis": "Guido van Rossum", "kategori": "Pemrograman", "stok_total": 5, "stok_tersedia": 5},
@@ -23,7 +21,6 @@ def data_default():
 
 
 def muat_semua_data():
-    """Membaca seluruh data dari data.json; membuat file baru jika belum ada/rusak."""
     try:
         with open(FILE_DATA, 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -40,13 +37,11 @@ def muat_semua_data():
 
 
 def simpan_semua_data(data):
-    """Menyimpan seluruh dictionary data ke file data.json."""
     with open(FILE_DATA, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 
 def buat_id_baru(daftar_item):
-    """Menghasilkan ID unik berikutnya (max ID + 1)."""
     if not daftar_item:
         return 1
     return max(item['id'] for item in daftar_item) + 1

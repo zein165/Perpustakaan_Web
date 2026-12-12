@@ -22,7 +22,7 @@
             "penulis": "Donald Knuth",
             "kategori": "Algoritma & Struktur Data",
             "stok_total": 4,
-            "stok_tersedia": 4
+            "stok_tersedia": 3
         },
         {
             "id": 4,
@@ -50,5 +50,7 @@
             "peran": "admin"
         }
     ],
-    "peminjaman": []
+    "peminjaman": [
+
+    ]
 }

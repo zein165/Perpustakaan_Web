@@ -9,7 +9,6 @@ app.secret_key = 'kunci_rahasia_perpustakaan_kampus'
 
 muat_semua_data()
 
-
 # ================= ROUTE MODUL MAHASISWA =================
 @app.route('/register', methods=['GET', 'POST'])
 def register():

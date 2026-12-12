@@ -1,24 +1,22 @@
 from datetime import datetime, timedelta
 from penyimpanan import muat_semua_data, simpan_semua_data, buat_id_baru
 
-# Konstanta aturan sirkulasi (mudah dimodifikasi saat demo live)
 DURASI_PINJAM_HARI = 7
 MAKS_PINJAM_AKTIF = 3
 DENDA_PER_HARI = 2000
 
-
 def hitung_denda(tanggal_tenggat_str, tanggal_kembali_str):
-    """Menghitung selisih hari keterlambatan dan total denda."""
     tgl_tenggat = datetime.strptime(tanggal_tenggat_str, "%Y-%m-%d")
     tgl_kembali = datetime.strptime(tanggal_kembali_str, "%Y-%m-%d")
     hari_terlambat = (tgl_kembali - tgl_tenggat).days
+
     return hari_terlambat * DENDA_PER_HARI if hari_terlambat > 0 else 0
 
 
 def ambil_pinjaman_aktif_mahasiswa(mahasiswa_id):
-    """Mengembalikan dict {buku_id: tanggal_tenggat} untuk buku yang sedang dipinjam."""
     data = muat_semua_data()
     hasil = {}
+    
     for trx in data['peminjaman']:
         if trx['mahasiswa_id'] == mahasiswa_id and trx['status'] == 'Dipinjam':
             hasil[trx['buku_id']] = trx['tanggal_tenggat']
@@ -102,7 +100,6 @@ def proses_kembalikan_buku(mahasiswa_id, buku_id):
 
 
 def ambil_semua_riwayat():
-    """Menggabungkan data peminjaman dengan nama mahasiswa dan judul buku."""
     data = muat_semua_data()
     map_mhs = {m['id']: m for m in data['mahasiswa']}
     map_buku = {b['id']: b for b in data['buku']}
