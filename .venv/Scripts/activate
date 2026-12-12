@@ -38,7 +38,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV="D:\Raevandhani\Documents\3_COLLEGE\Semester 1\Algoritma & Pemecahan Masalah\Final Project\Perpustakaan_Web\.venv"
+VIRTUAL_ENV="D:\Raevandhani\Documents\3_COLLEGE\Semester 1\Algoritma & Pemecahan Masalah\Final Project\Sistem_Perpustakaan\.venv"
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

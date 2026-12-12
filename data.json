@@ -1,0 +1,54 @@
+{
+    "buku": [
+        {
+            "id": 1,
+            "judul": "Pemrograman Python Dasar",
+            "penulis": "Guido van Rossum",
+            "kategori": "Pemrograman",
+            "stok_total": 5,
+            "stok_tersedia": 5
+        },
+        {
+            "id": 2,
+            "judul": "Sistem Terdistribusi & Middleware",
+            "penulis": "Andrew S. Tanenbaum",
+            "kategori": "Sistem Terdistribusi & IoT",
+            "stok_total": 3,
+            "stok_tersedia": 3
+        },
+        {
+            "id": 3,
+            "judul": "Algoritma dan Struktur Data",
+            "penulis": "Donald Knuth",
+            "kategori": "Algoritma & Struktur Data",
+            "stok_total": 4,
+            "stok_tersedia": 4
+        },
+        {
+            "id": 4,
+            "judul": "Internet of Things (IoT) dengan ESP32",
+            "penulis": "Ahmad Rizal",
+            "kategori": "Sistem Terdistribusi & IoT",
+            "stok_total": 2,
+            "stok_tersedia": 2
+        },
+        {
+            "id": 5,
+            "judul": "Pengantar Basis Data & SQL",
+            "penulis": "Eko Kurniawan",
+            "kategori": "Basis Data & Jaringan",
+            "stok_total": 6,
+            "stok_tersedia": 6
+        }
+    ],
+    "mahasiswa": [
+        {
+            "id": 1,
+            "nim": "ADM001",
+            "username": "admin",
+            "password": "admin123",
+            "peran": "admin"
+        }
+    ],
+    "peminjaman": []
+}
