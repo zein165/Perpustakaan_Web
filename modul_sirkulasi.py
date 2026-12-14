@@ -5,6 +5,8 @@ DURASI_PINJAM_HARI = 7
 MAKS_PINJAM_AKTIF = 3
 DENDA_PER_HARI = 2000
 
+
+
 def hitung_denda(tanggal_tenggat_str, tanggal_kembali_str):
     tgl_tenggat = datetime.strptime(tanggal_tenggat_str, "%Y-%m-%d")
     tgl_kembali = datetime.strptime(tanggal_kembali_str, "%Y-%m-%d")
