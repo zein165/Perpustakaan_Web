@@ -19,9 +19,10 @@ def ambil_pinjaman_aktif_mahasiswa(mahasiswa_id):
     data = muat_semua_data()
     hasil = {}
     
-    for trx in data['peminjaman']:
-        if trx['mahasiswa_id'] == mahasiswa_id and trx['status'] == 'Dipinjam':
-            hasil[trx['buku_id']] = trx['tanggal_tenggat']
+    for items in data['peminjaman']:
+        if items['mahasiswa_id'] == mahasiswa_id and items['status'] == 'Dipinjam':
+            hasil[items['buku_id']] = items['tanggal_tenggat']
+            
     return hasil
 
 
@@ -38,10 +39,10 @@ def proses_pinjam_buku(mahasiswa_id, buku_id):
         return False, "Maaf, stok buku habis atau tidak ditemukan."
 
     aktif_count = 0
-    for trx in data['peminjaman']:
-        if trx['mahasiswa_id'] == mahasiswa_id and trx['status'] == 'Dipinjam':
+    for items in data['peminjaman']:
+        if items['mahasiswa_id'] == mahasiswa_id and items['status'] == 'Dipinjam':
             aktif_count += 1
-            if trx['buku_id'] == buku_id:
+            if items['buku_id'] == buku_id:
                 return False, f"Anda masih meminjam buku '{buku_target['judul']}'. Kembalikan dulu."
 
     if aktif_count >= MAKS_PINJAM_AKTIF:
@@ -72,9 +73,9 @@ def proses_kembalikan_buku(mahasiswa_id, buku_id):
     data = muat_semua_data()
 
     transaksi_target = None
-    for trx in data['peminjaman']:
-        if trx['mahasiswa_id'] == mahasiswa_id and trx['buku_id'] == buku_id and trx['status'] == 'Dipinjam':
-            transaksi_target = trx
+    for items in data['peminjaman']:
+        if items['mahasiswa_id'] == mahasiswa_id and items['buku_id'] == buku_id and items['status'] == 'Dipinjam':
+            transaksi_target = items
             break
 
     if not transaksi_target:
@@ -107,10 +108,10 @@ def ambil_semua_riwayat():
     map_buku = {b['id']: b for b in data['buku']}
 
     hasil = []
-    for trx in reversed(data['peminjaman']):
-        mhs = map_mhs.get(trx['mahasiswa_id'], {"nim": "-", "username": "Terhapus"})
-        buku = map_buku.get(trx['buku_id'], {"judul": "Buku Terhapus"})
-        baris = dict(trx)
+    for items in reversed(data['peminjaman']):
+        mhs = map_mhs.get(items['mahasiswa_id'], {"nim": "-", "username": "Terhapus"})
+        buku = map_buku.get(items['buku_id'], {"judul": "Buku Terhapus"})
+        baris = dict(items)
         baris['nim'] = mhs['nim']
         baris['username'] = mhs['username']
         baris['judul'] = buku['judul']

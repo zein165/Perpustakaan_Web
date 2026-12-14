@@ -28,6 +28,7 @@ def muat_semua_data():
             for key in ("buku", "mahasiswa", "peminjaman"):
                 if key not in data:
                     data[key] = []
+            
             return data
 
     except (FileNotFoundError, json.JSONDecodeError):
