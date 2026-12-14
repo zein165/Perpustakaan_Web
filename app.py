@@ -9,10 +9,20 @@ app.secret_key = 'kunci_rahasia_perpustakaan_kampus'
 
 muat_semua_data()
 
+# Cek Akses Peran
+def cek_akses(peran_wajib=None):
+    if 'user_id' not in session:
+        return False
+    
+    if peran_wajib and session.get('peran') != peran_wajib:
+        return False
+    return True
+
+
 # ================= ROUTE MODUL MAHASISWA =================
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-    if 'user_id' in session:
+    if cek_akses():
         return redirect(url_for('admin_dashboard' if session.get('peran') == 'admin' else 'beranda'))
 
     if request.method == 'POST':
@@ -27,9 +37,10 @@ def register():
 
     return render_template('register.html')
 
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    if 'user_id' in session:
+    if cek_akses():
         return redirect(url_for('admin_dashboard' if session.get('peran') == 'admin' else 'beranda'))
 
     if request.method == 'POST':
@@ -51,6 +62,7 @@ def login():
 
     return render_template('login.html')
 
+
 @app.route('/logout')
 def logout():
     session.clear()
@@ -60,7 +72,7 @@ def logout():
 
 @app.route('/mahasiswa')
 def daftar_mahasiswa():
-    if 'user_id' not in session or session.get('peran') != 'admin':
+    if not cek_akses('admin'):
         return redirect(url_for('login'))
 
     daftar = modul_mahasiswa.ambil_semua_mahasiswa()
@@ -70,7 +82,7 @@ def daftar_mahasiswa():
 # ================= ROUTE MODUL BUKU =================
 @app.route('/')
 def beranda():
-    if 'user_id' not in session:
+    if not cek_akses():
         return redirect(url_for('login'))
     if session.get('peran') == 'admin':
         return redirect(url_for('admin_dashboard'))
@@ -93,7 +105,7 @@ def beranda():
 
 @app.route('/admin')
 def admin_dashboard():
-    if 'user_id' not in session or session.get('peran') != 'admin':
+    if not cek_akses('admin'):
         return redirect(url_for('login'))
 
     kata_kunci = request.args.get('cari', '').strip()
@@ -111,8 +123,8 @@ def admin_dashboard():
 
 @app.route('/tambah', methods=['GET', 'POST'])
 def tambah_buku():
-    if session.get('peran') != 'admin':
-        return redirect(url_for('beranda'))
+    if not cek_akses('admin'):
+        return redirect(url_for('login'))
 
     if request.method == 'POST':
         sukses, pesan = modul_buku.proses_tambah_buku(
@@ -130,8 +142,8 @@ def tambah_buku():
 
 @app.route('/edit/<int:buku_id>', methods=['GET', 'POST'])
 def edit_buku(buku_id):
-    if session.get('peran') != 'admin':
-        return redirect(url_for('beranda'))
+    if not cek_akses('admin'):
+        return redirect(url_for('login'))
 
     buku = modul_buku.cari_buku_by_id(buku_id)
     if not buku:
@@ -153,8 +165,8 @@ def edit_buku(buku_id):
 
 @app.route('/hapus/<int:buku_id>', methods=['POST'])
 def hapus_buku(buku_id):
-    if session.get('peran') != 'admin':
-        return redirect(url_for('beranda'))
+    if not cek_akses('admin'):
+        return redirect(url_for('login'))
 
     sukses, pesan = modul_buku.proses_hapus_buku(buku_id)
     flash(pesan, "info" if sukses else "danger")
@@ -164,17 +176,18 @@ def hapus_buku(buku_id):
 # ================= ROUTE MODUL SIRKULASI =================
 @app.route('/pinjam/<int:buku_id>', methods=['POST'])
 def pinjam_buku(buku_id):
-    if 'user_id' not in session or session.get('peran') != 'mahasiswa':
+    if not cek_akses('mahasiswa'):
         return redirect(url_for('login'))
 
     sukses, pesan = modul_sirkulasi.proses_pinjam_buku(session['user_id'], buku_id)
     flash(pesan, "success" if sukses else "warning")
+    
     return redirect(url_for('beranda'))
 
 
 @app.route('/kembalikan/<int:buku_id>', methods=['POST'])
 def kembalikan_buku(buku_id):
-    if 'user_id' not in session or session.get('peran') != 'mahasiswa':
+    if not cek_akses('mahasiswa'):
         return redirect(url_for('login'))
 
     sukses, pesan = modul_sirkulasi.proses_kembalikan_buku(session['user_id'], buku_id)
@@ -184,7 +197,7 @@ def kembalikan_buku(buku_id):
 
 @app.route('/riwayat')
 def riwayat_peminjaman():
-    if 'user_id' not in session or session.get('peran') != 'admin':
+    if not cek_akses('admin'):
         return redirect(url_for('login'))
 
     daftar_transaksi = modul_sirkulasi.ambil_semua_riwayat()
