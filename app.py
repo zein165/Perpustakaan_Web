@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from penyimpanan import muat_semua_data
+
 import modul_buku
 import modul_mahasiswa
 import modul_sirkulasi
@@ -8,6 +9,7 @@ app = Flask(__name__)
 app.secret_key = 'kunci_rahasia_perpustakaan_kampus'
 
 muat_semua_data()
+
 
 # Cek Akses Peran
 def cek_akses(peran_wajib=None):
@@ -19,7 +21,7 @@ def cek_akses(peran_wajib=None):
     return True
 
 
-# ================= ROUTE MODUL MAHASISWA =================
+# ROUTE MODUL MAHASISWA
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if cek_akses():
@@ -79,7 +81,7 @@ def daftar_mahasiswa():
     return render_template('daftar_mahasiswa.html', daftar_mahasiswa=daftar)
 
 
-# ================= ROUTE MODUL BUKU =================
+# ROUTE MODUL BUKU
 @app.route('/')
 def beranda():
     if not cek_akses():
@@ -173,7 +175,7 @@ def hapus_buku(buku_id):
     return redirect(url_for('admin_dashboard'))
 
 
-# ================= ROUTE MODUL SIRKULASI =================
+# ROUTE MODUL SIRKULASI
 @app.route('/pinjam/<int:buku_id>', methods=['POST'])
 def pinjam_buku(buku_id):
     if not cek_akses('mahasiswa'):
@@ -181,7 +183,7 @@ def pinjam_buku(buku_id):
 
     sukses, pesan = modul_sirkulasi.proses_pinjam_buku(session['user_id'], buku_id)
     flash(pesan, "success" if sukses else "warning")
-    
+
     return redirect(url_for('beranda'))
 
 

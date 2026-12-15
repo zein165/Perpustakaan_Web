@@ -5,8 +5,8 @@
             "judul": "Pemrograman Python Dasar",
             "penulis": "Guido van Rossum",
             "kategori": "Pemrograman",
-            "stok_total": 5,
-            "stok_tersedia": 5
+            "stok_total": 0,
+            "stok_tersedia": 0
         },
         {
             "id": 2,
@@ -48,7 +48,55 @@
             "username": "admin",
             "password": "admin123",
             "peran": "admin"
+        },
+        {
+            "id": 2,
+            "nim": "2610101031",
+            "username": "Pepan",
+            "password": "12345678",
+            "peran": "mahasiswa"
         }
     ],
-    "peminjaman": []
+    "peminjaman": [
+        {
+            "id": 1,
+            "mahasiswa_id": 2,
+            "buku_id": 3,
+            "tanggal_pinjam": "2026-12-14",
+            "tanggal_tenggat": "2026-12-21",
+            "tanggal_kembali": "2026-12-14",
+            "status": "Dikembalikan",
+            "denda": 0
+        },
+        {
+            "id": 2,
+            "mahasiswa_id": 2,
+            "buku_id": 4,
+            "tanggal_pinjam": "2026-12-07",
+            "tanggal_tenggat": "2026-12-14",
+            "tanggal_kembali": "2026-12-14",
+            "status": "Dikembalikan",
+            "denda": 0
+        },
+        {
+            "id": 3,
+            "mahasiswa_id": 2,
+            "buku_id": 5,
+            "tanggal_pinjam": "2026-11-07",
+            "tanggal_tenggat": "2026-11-14",
+            "tanggal_kembali": "2026-12-14",
+            "status": "Dikembalikan",
+            "denda": 60000
+        },
+        {
+            "id": 4,
+            "mahasiswa_id": 2,
+            "buku_id": 3,
+            "tanggal_pinjam": "2026-11-01",
+            "tanggal_tenggat": "2026-11-11",
+            "tanggal_kembali": "2026-12-14",
+            "status": "Dikembalikan",
+            "denda": 60000
+        }
+    ]
 }
